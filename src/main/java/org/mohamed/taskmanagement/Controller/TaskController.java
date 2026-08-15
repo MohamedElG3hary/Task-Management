@@ -4,12 +4,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.mohamed.taskmanagement.DTO.*;
 import org.mohamed.taskmanagement.Domain.CreateTaskRequest;
+import org.mohamed.taskmanagement.Domain.UpdateTaskRequest;
 import org.mohamed.taskmanagement.Entities.Task;
 import org.mohamed.taskmanagement.Mapper.TasKMapper;
 import org.mohamed.taskmanagement.Service.TaskService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -61,6 +61,38 @@ public class TaskController {
         CreateTaskResponseDto createTaskResponseDto = tasKMapper.toCreateTaskResponseDto(CreatedTask);
 
         return new ResponseEntity<>(createTaskResponseDto, HttpStatus.CREATED);
+
+
+    }
+
+
+
+    @DeleteMapping(path = "/{projectId}")
+    public ResponseEntity<Void> deleteTask(@PathVariable UUID projectId){
+
+        taskService.deleteTask(projectId);
+
+        return ResponseEntity.noContent().build();
+
+
+
+    }
+
+
+    @PutMapping(path = "/{taskId}")
+    public ResponseEntity<UpdateTaskResponseDto> updateTask(@PathVariable UUID taskId
+    , @Valid @RequestBody UpdateTaskRequestDto updateTaskRequestDto )
+    {
+
+        UpdateTaskRequest updateTaskRequest = tasKMapper.fromUpdateTaskRequestDto(updateTaskRequestDto);
+
+        Task task = taskService.updateTask(taskId,updateTaskRequest);
+
+
+
+        UpdateTaskResponseDto updateTaskResponseDto = tasKMapper.toUpdateTaskResponseDto(task);
+
+        return ResponseEntity.ok(updateTaskResponseDto);
 
 
     }
